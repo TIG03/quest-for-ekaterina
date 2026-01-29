@@ -1,0 +1,3796 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квест для Екатерины</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Roboto+Slab:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Сброс стилей и общие настройки */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto Slab', serif;
+            color: #333;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Слайды */
+        .slide {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 2;
+        }
+
+        /* Стили для первого слайда */
+        .slide-1 {
+            background-image: url('https://s5.iimage.su/s/29/th_gnva9bdxTT8DNHG2MMy17NEMDnsnJXsjEgSVfrnd.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Декоративные числа 25 */
+        .numbers-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .number-25 {
+            position: absolute;
+            font-family: 'Roboto Slab', serif;
+            font-weight: bold;
+            opacity: 0.15;
+            user-select: none;
+        }
+
+        /* Контейнер контента для первого слайда */
+        .content-container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 900px;
+            width: 90%;
+            padding: 20px;
+        }
+
+        /* Заголовок */
+        .main-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 72px;
+            color: #8a2be2;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.3);
+            margin-bottom: 40px;
+            line-height: 1.2;
+        }
+
+        /* Блок с текстом */
+        .text-block {
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            backdrop-filter: blur(5px);
+            margin-bottom: 40px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .text-content {
+            font-size: 20px;
+            line-height: 1.6;
+            white-space: pre-line;
+            width: 100%;
+            min-height: 150px;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 24px;
+            background-color: #333;
+            margin-left: 2px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Убегающая кнопка */
+        .runaway-btn {
+            padding: 18px 35px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 500;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            background-color: #8a2be2;
+            color: white;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s linear;
+            z-index: 100;
+            display: none;
+            white-space: nowrap;
+        }
+
+        .runaway-btn.caught {
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) !important;
+            transition: all 1s ease !important;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(138, 43, 226, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0); }
+        }
+
+        /* Таймер сообщение */
+        .timer-message {
+            font-size: 20px;
+            color: #8a2be2;
+            font-weight: bold;
+            margin: 20px 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            width: 100%;
+            text-align: center;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 15px;
+        }
+
+        .timer-message.show {
+            opacity: 1;
+        }
+
+        /* Кнопка перехода (большая) */
+        .big-btn {
+            padding: 25px 50px;
+            border: none;
+            border-radius: 60px;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 600;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #8a2be2, #4b0082);
+            color: white;
+            margin-top: 30px;
+            display: none;
+            width: 80%;
+            max-width: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .big-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .big-btn:active {
+            transform: translateY(-2px);
+        }
+
+        /* Контейнер для кнопок */
+        .buttons-container {
+            position: relative;
+            min-height: 150px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Анимация для кнопки */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Стили для второго слайда */
+        .slide-2 {
+            background-image: url('https://radika1.link/2026/01/29/maxresdefaultc92e59e94b8612a5.jpg');
+            background-size: cover;
+            background-position: center 70%;
+            background-attachment: fixed;
+            justify-content: flex-start;
+            padding-top: 40px;
+        }
+
+        /* Декоративные изображения Екатерины */
+        .images-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .decorative-image {
+            position: absolute;
+            border-radius: 10px;
+            opacity: 0.6;
+            filter: sepia(0.2) brightness(1.1);
+            user-select: none;
+            object-fit: cover;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Декоративные числа 1-9 */
+        .numbers-container-2 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .number {
+            position: absolute;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 900;
+            opacity: 0.8;
+            user-select: none;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            z-index: 1;
+        }
+
+        /* Контейнер контента для второго слайда */
+        .content-container-2 {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 800px;
+            width: 90%;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            margin-top: 20px;
+            border: 3px solid #8a2be2;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Рамка с загадкой */
+        .riddle-frame {
+            background-color: rgba(255, 255, 255, 0.6);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            border: 2px solid #8a2be2;
+        }
+
+        .riddle-text {
+            font-size: 24px;
+            line-height: 1.6;
+            color: #333;
+            font-weight: 500;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: pre-line;
+        }
+
+        /* Форма ответа */
+        .answer-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .input-label {
+            font-size: 18px;
+            font-weight: 500;
+            color: #555;
+            text-align: left;
+        }
+
+        .answer-input {
+            padding: 15px 20px;
+            border: 2px solid #8a2be2;
+            border-radius: 10px;
+            font-size: 18px;
+            font-family: 'Roboto Slab', serif;
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #4b0082;
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.2);
+            background-color: white;
+        }
+
+        /* Кнопки второго слайда */
+        .buttons-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 500;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background-color: #8a2be2;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-secondary {
+            background-color: rgba(240, 240, 240, 0.9);
+            color: #333;
+            border: 2px solid #8a2be2;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Таймер второго слайда */
+        .timer-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(138, 43, 226, 0.15);
+            border-radius: 10px;
+            border: 1px solid #8a2be2;
+            backdrop-filter: blur(3px);
+        }
+
+        .timer-text {
+            font-size: 20px;
+            color: #8a2be2;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .timer {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4b0082;
+            font-family: monospace;
+        }
+
+        /* Стили для третьего слайда */
+        .slide-3 {
+            background-image: url('https://gorodovoy.ru/upload/upload/news/234037902914.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            justify-content: flex-start;
+            padding-top: 40px;
+        }
+
+        /* Контейнер контента для третьего слайда */
+        .content-container-3 {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 800px;
+            width: 90%;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            margin-top: 20px;
+            border: 3px solid #ff6b6b;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Заголовок третьего слайда */
+        .main-title-3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 64px;
+            color: #ff6b6b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            line-height: 1.2;
+        }
+
+        /* Рамка с загадкой третьего слайда */
+        .riddle-frame-3 {
+            background-color: rgba(255, 255, 255, 0.6);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            border: 2px solid #ff6b6b;
+        }
+
+        /* Форма ответа третьего слайда */
+        .answer-input-3 {
+            padding: 15px 20px;
+            border: 2px solid #ff6b6b;
+            border-radius: 10px;
+            font-size: 18px;
+            font-family: 'Roboto Slab', serif;
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .answer-input-3:focus {
+            outline: none;
+            border-color: #ff4757;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+            background-color: white;
+        }
+
+        /* Кнопки третьего слайда */
+        .btn-primary-3 {
+            background-color: #ff6b6b;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-secondary-3 {
+            background-color: rgba(240, 240, 240, 0.9);
+            color: #333;
+            border: 2px solid #ff6b6b;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Таймер третьего слайда */
+        .timer-container-3 {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 107, 107, 0.15);
+            border-radius: 10px;
+            border: 1px solid #ff6b6b;
+            backdrop-filter: blur(3px);
+        }
+
+        .timer-text-3 {
+            font-size: 20px;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .timer-3 {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff4757;
+            font-family: monospace;
+        }
+
+        /* Стили для четвертого слайда (из 4.html) */
+        .slide-4 {
+            background-image: url('https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            justify-content: flex-start;
+            padding-top: 30px;
+        }
+
+        /* Контейнер контента для четвертого слайда */
+        .content-container-4 {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            margin-top: 15px;
+            border: 3px solid #4CAF50;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Заголовок четвертого слайда */
+        .main-title-4 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            color: #4CAF50;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        /* Рамка с загадкой четвертого слайда */
+        .riddle-frame-4 {
+            background-color: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            border: 2px solid #4CAF50;
+        }
+
+        .riddle-text-4 {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+            font-weight: 500;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: pre-line;
+        }
+
+        /* Форма ответа с двумя полями для четвертого слайда */
+        .answer-form-4 {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .input-group-4 {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .input-label-4 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #555;
+            text-align: left;
+        }
+
+        .answer-input-4 {
+            padding: 12px 15px;
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Roboto Slab', serif;
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            flex: 1;
+            height: 48px;
+            box-sizing: border-box;
+        }
+
+        .answer-input-4:focus {
+            outline: none;
+            border-color: #2E7D32;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+            background-color: white;
+        }
+
+        /* Кнопки четвертого слайда */
+        .btn-primary-4 {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-secondary-4 {
+            background-color: rgba(240, 240, 240, 0.9);
+            color: #333;
+            border: 2px solid #4CAF50;
+        }
+
+        /* Таймеры для двух подсказок четвертого слайда */
+        .timers-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .timer-container-4 {
+            padding: 12px;
+            background-color: rgba(76, 175, 80, 0.15);
+            border-radius: 8px;
+            border: 1px solid #4CAF50;
+            backdrop-filter: blur(3px);
+            flex: 1;
+            max-width: 220px;
+        }
+
+        .timer-text-4 {
+            font-size: 14px;
+            color: #4CAF50;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .timer-4 {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2E7D32;
+            font-family: monospace;
+        }
+
+        /* Индикаторы правильности ответов четвертого слайда */
+        .status-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #ccc;
+        }
+
+        .status-dot.correct {
+            background-color: #4CAF50;
+            box-shadow: 0 0 8px #4CAF50;
+        }
+
+        .status-dot.incorrect {
+            background-color: #f44336;
+        }
+
+        /* Кнопки подсказок четвертого слайда */
+        .hint-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        /* Секретная кнопка третьего слайда */
+        .secret-button-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.1;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        
+        .secret-button-container:hover {
+            opacity: 0.3;
+        }
+        
+        .secret-button-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .secret-timer {
+            font-family: 'Roboto Slab', serif;
+            font-size: 12px;
+            color: #ff6b6b;
+            background: rgba(0,0,0,0.5);
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 100px;
+        }
+        
+        .secret-btn {
+            background: transparent;
+            border: 1px dashed #ff6b6b;
+            color: #ff6b6b;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-family: 'Roboto Slab', serif;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        
+        .secret-btn:hover {
+            opacity: 1;
+        }
+
+        /* Секретная кнопка четвертого слайда */
+        .secret-button-container-4 {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.1;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        
+        .secret-button-container-4:hover {
+            opacity: 0.3;
+        }
+        
+        .secret-btn-4 {
+            background: transparent;
+            border: 1px dashed #4CAF50;
+            color: #4CAF50;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-family: 'Roboto Slab', serif;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        
+        .secret-btn-4:hover {
+            opacity: 1;
+        }
+
+        /* Модальные окна (общие) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background-color: #222;
+            color: white;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-text {
+            font-size: 22px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        /* Модальное окно для первого слайда */
+        .transition-modal .modal-content {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #333;
+        }
+
+        .transition-modal .modal-text {
+            color: #8a2be2;
+            font-weight: bold;
+        }
+
+        .transition-btn {
+            background-color: #8a2be2;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 500;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .transition-btn:hover {
+            background-color: #4b0082;
+            transform: translateY(-2px);
+        }
+
+        /* Модальные окна четвертого слайда */
+        .modal-overlay-4 .modal-content {
+            background-color: #222;
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        .modal-text-4 {
+            font-size: 18px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        /* ФИНАЛЬНЫЙ ЭТАП СЛАЙД (Слайд 5) */
+        .slide-5 {
+            background-image: url('https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 30px;
+        }
+
+        /* Основной контейнер для финального этапа */
+        .content-container-5 {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            margin-top: 15px;
+            border: 3px solid #9C27B0;
+        }
+
+        /* Заголовок финального этапа */
+        .main-title-5 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            color: #9C27B0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+            line-height: 1.2;
+        }
+
+        /* Основное сообщение финального этапа */
+        .message-box-5 {
+            background-color: rgba(156, 39, 176, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border: 2px solid #9C27B0;
+            text-align: left;
+        }
+
+        .message-text-5 {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        /* Этапы финального этапа */
+        .stage {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .stage.active {
+            display: block;
+        }
+
+        /* Формы и кнопки финального этапа */
+        .input-row-5 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            justify-content: space-between;
+        }
+
+        .input-group-5 {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .input-label-5 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #555;
+            text-align: left;
+        }
+
+        .input-field-5 {
+            padding: 12px 15px;
+            border: 2px solid #9C27B0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Roboto Slab', serif;
+            background-color: white;
+            transition: all 0.3s ease;
+            flex: 1;
+            height: 48px;
+            box-sizing: border-box;
+        }
+
+        .input-field-5:focus {
+            outline: none;
+            border-color: #7B1FA2;
+            box-shadow: 0 0 0 3px rgba(156, 39, 176, 0.2);
+        }
+
+        .double-inputs-5 {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .double-inputs-5 .input-field-5 {
+            flex: 1;
+        }
+
+        .btn-5 {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 500;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            white-space: nowrap;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #9C27B0;
+            color: white;
+        }
+
+        .btn-5:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+            background-color: #7B1FA2;
+        }
+
+        .btn-5:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-5:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-success-5 {
+            background-color: #4CAF50;
+        }
+
+        .btn-success-5:hover:not(:disabled) {
+            background-color: #388E3C;
+        }
+
+        /* Парольное поле финального этапа */
+        .password-container-5 {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .password-input-5 {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            padding: 20px;
+            width: 200px;
+            text-align: center;
+            border: 3px solid #9C27B0;
+            border-radius: 10px;
+            background-color: #f8f8f8;
+            color: #333;
+        }
+
+        /* Статусы финального этапа */
+        .status-indicator-5 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .status-dot-5 {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #ccc;
+        }
+
+        .status-dot-5.correct {
+            background-color: #4CAF50;
+            box-shadow: 0 0 8px #4CAF50;
+        }
+
+        .status-dot-5.incorrect {
+            background-color: #f44336;
+        }
+
+        /* Финальное сообщение */
+        .final-message-5 {
+            background-color: #333;
+            color: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 20px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 3px solid #9C27B0;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .final-title-5 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 36px;
+            color: #FFC107;
+            margin-bottom: 20px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: titleAppear 0.8s ease forwards 0.3s;
+        }
+
+        .final-text-5 {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: textAppear 0.8s ease forwards;
+        }
+
+        .final-text-5:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .final-text-5:nth-child(3) {
+            animation-delay: 0.8s;
+        }
+
+        .final-text-5:nth-child(4) {
+            animation-delay: 1.1s;
+        }
+
+        .final-text-5:nth-child(6) {
+            animation-delay: 1.7s;
+            text-align: center;
+            font-size: 18px;
+            color: #FFC107;
+        }
+
+        .final-password-5 {
+            text-align: center;
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #222;
+            border-radius: 10px;
+            border: 2px solid #FFC107;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: passwordBoxAppear 0.8s ease forwards 2s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .password-display-5 {
+            font-size: 64px;
+            font-weight: bold;
+            color: #FFC107;
+            text-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
+            letter-spacing: 5px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .password-display-5.blurred {
+            filter: blur(8px);
+            transition: filter 0.5s ease;
+        }
+
+        .password-display-5.revealed {
+            filter: blur(0);
+            animation: numberDance 2s ease infinite;
+        }
+
+        .password-display-5.revealed span {
+            display: inline-block;
+            animation: digitFloat 3s ease-in-out infinite;
+        }
+
+        .password-display-5.revealed span:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .password-display-5.revealed span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .password-display-5.revealed span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .reveal-hint-5 {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #FFC107;
+            font-size: 14px;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .final-password-5:hover .reveal-hint-5 {
+            opacity: 1;
+        }
+
+        ul {
+            color: #FFC107;
+            margin-left: 20px;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: textAppear 0.8s ease forwards 1.4s;
+        }
+
+        li {
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        /* Анимации для финального этапа */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes titleAppear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes textAppear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes passwordBoxAppear {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes numberDance {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.05) rotate(-2deg); }
+            75% { transform: scale(1.05) rotate(2deg); }
+        }
+
+        @keyframes digitFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        @keyframes confettiRain {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #FFC107;
+            top: -10px;
+            z-index: 1000;
+            opacity: 0;
+        }
+
+        .celebrate {
+            animation: celebrate 0.5s ease 3;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 56px;
+            }
+            
+            .text-block {
+                padding: 20px;
+                min-height: 220px;
+            }
+            
+            .text-content {
+                font-size: 18px;
+            }
+            
+            .runaway-btn {
+                padding: 15px 30px;
+                font-size: 18px;
+            }
+            
+            .big-btn {
+                padding: 20px 40px;
+                font-size: 20px;
+                width: 90%;
+            }
+            
+            .content-container-2 {
+                padding: 25px;
+            }
+            
+            .main-title-2 {
+                font-size: 52px;
+            }
+            
+            .riddle-text {
+                font-size: 20px;
+            }
+            
+            .answer-input {
+                padding: 12px 15px;
+                font-size: 16px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 16px;
+            }
+            
+            .buttons-row {
+                flex-direction: column;
+            }
+            
+            .content-container-3 {
+                padding: 25px;
+            }
+            
+            .main-title-3 {
+                font-size: 52px;
+            }
+            
+            .answer-input-3 {
+                padding: 12px 15px;
+                font-size: 16px;
+            }
+            
+            .content-container-4 {
+                padding: 20px;
+                max-width: 90%;
+            }
+            
+            .main-title-4 {
+                font-size: 40px;
+            }
+            
+            .riddle-text-4 {
+                font-size: 16px;
+                min-height: 90px;
+            }
+            
+            .input-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            
+            .answer-input-4 {
+                width: 100%;
+            }
+            
+            .timers-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .timer-container-4 {
+                max-width: 100%;
+                width: 100%;
+            }
+            
+            .status-indicators {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .hint-buttons {
+                flex-direction: column;
+            }
+            
+            /* Адаптивность для финального этапа */
+            .content-container-5 {
+                padding: 20px;
+                max-width: 90%;
+            }
+            
+            .main-title-5 {
+                font-size: 40px;
+            }
+            
+            .message-text-5 {
+                font-size: 16px;
+            }
+            
+            .input-row-5 {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            
+            .input-field-5 {
+                width: 100%;
+            }
+            
+            .btn-5 {
+                width: 100%;
+                padding: 10px 20px;
+            }
+            
+            .double-inputs-5 {
+                flex-direction: column;
+            }
+            
+            .password-input-5 {
+                font-size: 24px;
+                width: 160px;
+                padding: 15px;
+            }
+            
+            .final-message-5 {
+                padding: 20px;
+            }
+            
+            .final-title-5 {
+                font-size: 30px;
+            }
+            
+            .final-text-5 {
+                font-size: 14px;
+            }
+            
+            .password-display-5 {
+                font-size: 48px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-title {
+                font-size: 42px;
+                margin-bottom: 30px;
+            }
+            
+            .text-content {
+                font-size: 16px;
+            }
+            
+            .runaway-btn {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+            
+            .big-btn {
+                padding: 18px 35px;
+                font-size: 18px;
+                width: 95%;
+            }
+            
+            .slide-2 {
+                background-position: center 60%;
+            }
+            
+            .main-title-2 {
+                font-size: 42px;
+            }
+            
+            .content-container-2 {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            .riddle-frame {
+                padding: 20px;
+            }
+            
+            .riddle-text {
+                font-size: 18px;
+            }
+            
+            .timer-text {
+                font-size: 18px;
+            }
+            
+            .timer {
+                font-size: 24px;
+            }
+            
+            .slide-3 {
+                background-position: center center;
+            }
+            
+            .main-title-3 {
+                font-size: 42px;
+            }
+            
+            .content-container-3 {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            .riddle-frame-3 {
+                padding: 20px;
+            }
+            
+            .timer-text-3 {
+                font-size: 18px;
+            }
+            
+            .timer-3 {
+                font-size: 24px;
+            }
+            
+            .slide-4 {
+                padding-top: 15px;
+            }
+            
+            .main-title-4 {
+                font-size: 36px;
+            }
+            
+            .content-container-4 {
+                padding: 15px;
+                width: 95%;
+            }
+            
+            .riddle-frame-4 {
+                padding: 15px;
+            }
+            
+            .riddle-text-4 {
+                font-size: 15px;
+            }
+            
+            .timer-text-4 {
+                font-size: 13px;
+            }
+            
+            .timer-4 {
+                font-size: 18px;
+            }
+            
+            /* Адаптивность для финального этапа */
+            .slide-5 {
+                padding-top: 15px;
+            }
+            
+            .main-title-5 {
+                font-size: 36px;
+            }
+            
+            .content-container-5 {
+                padding: 15px;
+                width: 95%;
+            }
+            
+            .message-text-5 {
+                font-size: 15px;
+            }
+            
+            .final-title-5 {
+                font-size: 28px;
+            }
+            
+            .final-text-5 {
+                font-size: 13px;
+            }
+            
+            .password-display-5 {
+                font-size: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Слайд 1 -->
+    <div class="slide slide-1 active" id="slide-1">
+        <!-- Декоративные числа 25 -->
+        <div class="numbers-container" id="numbers-container"></div>
+        
+        <!-- Контейнер контента -->
+        <div class="content-container">
+            <h1 class="main-title">Приветствую, Екатерина!</h1>
+            
+            <div class="text-block">
+                <div class="text-content" id="text-content"></div>
+            </div>
+            
+            <div class="buttons-container">
+                <button class="runaway-btn" id="runaway-btn">пошли вы нахуй</button>
+                <div class="timer-message" id="timer-message"></div>
+                <button class="big-btn" id="big-btn">Погнали разгадать!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 2 -->
+    <div class="slide slide-2" id="slide-2">
+        <!-- Декоративные изображения Екатерины -->
+        <div class="images-container" id="images-container-2"></div>
+        
+        <!-- Декоративные числа 1-9 -->
+        <div class="numbers-container-2" id="numbers-container-2"></div>
+        
+        <!-- Модальные окна для второго слайда -->
+        <div class="modal-overlay" id="hint-modal">
+            <div class="modal-content">
+                <p class="modal-text">Подсказка: «Я тяну все к себе, луну к земле, воду к луне»</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="closeModal('hint-modal')">Понятно</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay" id="correct-modal">
+            <div class="modal-content">
+                <p class="modal-text">Правильно! Ответ "гравитация" принят! Пораньше ты придешь к ответу, подкинь 5 раз 2х рублевую монету</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="goToSlide(3)">Гоните следующую вопрос!</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay" id="attraction-modal">
+            <div class="modal-content">
+                <p class="modal-text">Правильный ответ "гравитация", но "притяжение" тоже учитывается. Принимаем!</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="closeModal('attraction-modal'); setTimeout(() => openModal('correct-modal'), 300);">Отлично!</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay" id="wrong-modal">
+            <div class="modal-content">
+                <p class="modal-text">Неправильно, Катенька. Попробуй еще раз!</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="closeModal('wrong-modal')">Попробовать снова</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Контейнер контента -->
+        <div class="content-container-2">
+            <h1 class="main-title">Загадка первая</h1>
+            
+            <div class="riddle-frame">
+                <div class="riddle-text">Я не касаюсь, но держу,
+Но выборов не разрешу.
+Стоит ли Катя, идёт ли прочь —
+Я одинаков днём и в ночь.</div>
+            </div>
+            
+            <div class="answer-form">
+                <div class="input-group">
+                    <label class="input-label" for="answer">Введите ваш ответ:</label>
+                    <input type="text" id="answer" class="answer-input" placeholder="Ваш ответ...">
+                </div>
+                
+                <div class="buttons-row">
+                    <button class="btn btn-primary" id="submit-btn" onclick="checkAnswerSlide2()">Ответить</button>
+                    <button class="btn btn-secondary" id="hint-btn" disabled onclick="showHintSlide2()">я не тупая, но хочу подсказку</button>
+                </div>
+            </div>
+            
+            <div class="timer-container">
+                <div class="timer-text">Подсказка станет доступна через:</div>
+                <div class="timer" id="timer-2">05:00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 3 -->
+    <div class="slide slide-3" id="slide-3">
+        <!-- Декоративные изображения Екатерины -->
+        <div class="images-container" id="images-container-3"></div>
+        
+        <!-- Декоративные числа 1-9 -->
+        <div class="numbers-container-2" id="numbers-container-3"></div>
+        
+        <!-- Модальные окна для третьего слайда -->
+        <div class="modal-overlay" id="hint-modal-3">
+            <div class="modal-content">
+                <p class="modal-text">Подсказка: «Это то, что приходит в голову и меняет всё и эта не мысль))»</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="closeModal('hint-modal-3')">Понятно</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay" id="correct-modal-3">
+            <div class="modal-content">
+                <p class="modal-text">Правильно! Ответ "идея" принят! Пораньше ты придешь к ответу, подкинь 2 раза рублевую монету</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="goToSlide(4)">Дальше ёпта!</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay" id="close-modal-3">
+            <div class="modal-content">
+                <p class="modal-text">Близко, Катя, но нет. Это не "мысль". Попробуй еще раз!</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="closeModal('close-modal-3')">Попробовать снова</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay" id="wrong-modal-3">
+            <div class="modal-content">
+                <p class="modal-text">Аяяй, Катенька, неверно. Попробуй еще раз!</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="closeModal('wrong-modal-3')">Попробовать снова</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Контейнер контента -->
+        <div class="content-container-3">
+            <h1 class="main-title-3">Загадка вторая</h1>
+            
+            <div class="riddle-frame-3">
+                <div class="riddle-text">Я не рождаюсь на бумаге,
+Но сдвигаю берега.
+Я не живу в твоей отваге,
+Но без меня — ни шага.
+Катя слышит тишину,
+Где я возник без приглашенья,
+Я вспыхну — и изменю
+И путь, и смысл, и направленье.</div>
+            </div>
+            
+            <div class="answer-form">
+                <div class="input-group">
+                    <label class="input-label" for="answer-3">Введите ваш ответ:</label>
+                    <input type="text" id="answer-3" class="answer-input-3" placeholder="Ваш ответ...">
+                </div>
+                
+                <div class="buttons-row">
+                    <button class="btn btn-primary-3" id="submit-btn-3" onclick="checkAnswerSlide3()">Ответить</button>
+                    <button class="btn btn-secondary-3" id="hint-btn-3" disabled onclick="showHintSlide3()">я не тупая, но хочу подсказку</button>
+                </div>
+            </div>
+            
+            <div class="timer-container-3">
+                <div class="timer-text-3">Подсказка станет доступна через:</div>
+                <div class="timer-3" id="timer-3">05:00</div>
+            </div>
+        </div>
+        
+        <!-- Невидимая кнопка для невнимательных -->
+        <div class="secret-button-container" id="secret-button-container-3">
+            <div class="secret-button-inner">
+                <div class="secret-timer" id="secret-timer-3">00:00</div>
+                <button class="secret-btn" id="secret-btn-3" onclick="showSecretMessageSlide3()">сюда нажимают только невнимательные</button>
+            </div>
+        </div>
+        
+        <!-- Модальное окно для секретного сообщения -->
+        <div class="modal-overlay" id="secret-modal-3">
+            <div class="modal-content" style="background-color: #111; border: 2px solid #ff6b6b;">
+                <p class="modal-text">Ты будешь ближе к ответу, если 5 раз подкинуть 2х рублевую монету</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" onclick="closeModal('secret-modal-3')">Понятно</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 4 -->
+    <div class="slide slide-4" id="slide-4">
+        <!-- Декоративные изображения Екатерины -->
+        <div class="images-container" id="images-container-4"></div>
+        
+        <!-- Декоративные числа 1-9 -->
+        <div class="numbers-container-2" id="numbers-container-4"></div>
+        
+        <!-- Модальные окна для четвертого слайда -->
+        <div class="modal-overlay modal-overlay-4" id="hint1-modal-4">
+            <div class="modal-content">
+                <p class="modal-text-4">Подсказка 1: «И в конце и в начале — друг другу равны, Аж три раза — друг другу родны.»</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary-4" onclick="closeModal('hint1-modal-4')">Понятно</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay modal-overlay-4" id="hint2-modal-4">
+            <div class="modal-content">
+                <p class="modal-text-4">Подсказка 2: «Кто я "такой", что не нравлюсь себе, Хотя я такой же «другой», но только в душе?»</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary-4" onclick="closeModal('hint2-modal-4')">Понятно</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay modal-overlay-4" id="correct-modal-4">
+            <div class="modal-content">
+                <p class="modal-text-4">Правильно, Катя! Оба ответа верны! "Такой" - это бедный, а "другой" - это богатый.</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary-4" onclick="goToSlide(5)">Ебаните next вопрос!</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay modal-overlay-4" id="partial-modal-4">
+            <div class="modal-content">
+                <p class="modal-text-4">Один из ответов верный, но нужны оба! Проверь еще раз, Катенька.</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary-4" onclick="closeModal('partial-modal-4')">Попробовать снова</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay modal-overlay-4" id="wrong1-modal-4">
+            <div class="modal-content">
+                <p class="modal-text-4">Неправильный ответ на первый вопрос. Попробуй еще раз, Катя!</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary-4" onclick="closeModal('wrong1-modal-4')">Попробовать снова</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay modal-overlay-4" id="wrong2-modal-4">
+            <div class="modal-content">
+                <p class="modal-text-4">Неправильный ответ на второй вопрос. Попробуй еще раз, Катенька!</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary-4" onclick="closeModal('wrong2-modal-4')">Попробовать снова</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-overlay modal-overlay-4" id="secret-modal-4">
+            <div class="modal-content" style="background-color: #111; border: 2px solid #4CAF50;">
+                <p class="modal-text-4">Ты будешь ближе к ответу, если 5 раз подкинуть 2х рублевую монету</p>
+                <div class="modal-buttons">
+                    <button class="btn btn-primary-4" onclick="closeModal('secret-modal-4')">Понятно</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Контейнер контента -->
+        <div class="content-container-4">
+            <h1 class="main-title-4">Загадка третья</h1>
+            
+            <div class="riddle-frame-4">
+                <div class="riddle-text-4">Каждый «такой» хочет «другого»,
+Но каждый «другой» не хочет иного.
+«Другой» — человек, так же «такой»,
+Тоже живой, но очень простой.</div>
+            </div>
+            
+            <div class="answer-form-4">
+                <!-- Первый вопрос -->
+                <div class="input-row">
+                    <div class="input-group-4">
+                        <label class="input-label-4" for="answer1-4">Кто я "такой"?</label>
+                        <input type="text" id="answer1-4" class="answer-input-4" placeholder="Ваш ответ...">
+                    </div>
+                    <button class="btn btn-primary-4" onclick="checkAnswer1Slide4()">Ответить</button>
+                </div>
+                
+                <!-- Второй вопрос -->
+                <div class="input-row">
+                    <div class="input-group-4">
+                        <label class="input-label-4" for="answer2-4">Кто же "другой"?</label>
+                        <input type="text" id="answer2-4" class="answer-input-4" placeholder="Ваш ответ...">
+                    </div>
+                    <button class="btn btn-primary-4" onclick="checkAnswer2Slide4()">Ответить</button>
+                </div>
+                
+                <!-- Индикаторы правильности -->
+                <div class="status-indicators">
+                    <div class="status-indicator">
+                        <div class="status-dot" id="status1-4"></div>
+                        <span>Ответ 1: <span id="status-text1-4">Не проверен</span></span>
+                    </div>
+                    <div class="status-indicator">
+                        <div class="status-dot" id="status2-4"></div>
+                        <span>Ответ 2: <span id="status-text2-4">Не проверен</span></span>
+                    </div>
+                </div>
+                
+                <!-- Кнопки подсказок -->
+                <div class="hint-buttons">
+                    <button class="btn btn-secondary-4" id="hint1-btn-4" disabled onclick="showHint1Slide4()">Подсказка 1 (2 мин)</button>
+                    <button class="btn btn-secondary-4" id="hint2-btn-4" disabled onclick="showHint2Slide4()">Подсказка 2 (5 мин)</button>
+                </div>
+            </div>
+            
+            <div class="timers-container">
+                <div class="timer-container-4">
+                    <div class="timer-text-4">Подсказка 1 станет доступна через:</div>
+                    <div class="timer-4" id="timer1-4">02:00</div>
+                </div>
+                
+                <div class="timer-container-4">
+                    <div class="timer-text-4">Подсказка 2 станет доступна через:</div>
+                    <div class="timer-4" id="timer2-4">05:00</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Невидимая кнопка для невнимательных -->
+        <div class="secret-button-container-4" id="secret-button-container-4">
+            <div class="secret-button-inner">
+                <div class="secret-timer" id="secret-timer-4">00:00</div>
+                <button class="secret-btn-4" id="secret-btn-4" onclick="showSecretMessageSlide4()">сюда нажимают только невнимательные</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 5: Финальный этап -->
+    <div class="slide slide-5" id="slide-5">
+        <!-- Контейнер контента -->
+        <div class="content-container-5">
+            <h1 class="main-title-5">Финальный этап</h1>
+            
+            <!-- Этап 1: Вступительное сообщение -->
+            <div class="stage active" id="stage1">
+                <div class="message-box-5">
+                    <p class="message-text-5">
+                        Катя, раз уж ты добралась до этого места, но так и не разгадала пароль от замка — значит, подсказки остались незамеченными. Видимо, нам, «ведь мы же тупые», снова придётся прийти тебе на помощь 😊
+                    </p>
+                    <p class="message-text-5">
+                        Для начала давай убедимся, что ты помнишь свои собственные ответы на вопросы.
+                    </p>
+                </div>
+                
+                <div class="input-row-5">
+                    <div class="input-group-5">
+                        <label class="input-label-5" for="answer1">Ответ на первый вопрос:</label>
+                        <input type="text" id="answer1" class="input-field-5" placeholder="Ваш ответ...">
+                    </div>
+                    <button class="btn-5" onclick="checkAnswer1()">Проверить</button>
+                </div>
+                <div class="status-indicator-5" id="status1">
+                    <div class="status-dot-5"></div>
+                    <span id="status-text1">Не проверено</span>
+                </div>
+                
+                <div class="input-row-5">
+                    <div class="input-group-5">
+                        <label class="input-label-5" for="answer2">Ответ на второй вопрос:</label>
+                        <input type="text" id="answer2" class="input-field-5" placeholder="Ваш ответ...">
+                    </div>
+                    <button class="btn-5" onclick="checkAnswer2()">Проверить</button>
+                </div>
+                <div class="status-indicator-5" id="status2">
+                    <div class="status-dot-5"></div>
+                    <span id="status-text2">Не проверено</span>
+                </div>
+                
+                <div class="input-row-5">
+                    <div class="input-group-5">
+                        <label class="input-label-5">Ответ на третий вопрос:</label>
+                        <div class="double-inputs-5">
+                            <input type="text" id="answer3a" class="input-field-5" placeholder="Первое слово...">
+                            <input type="text" id="answer3b" class="input-field-5" placeholder="Второе слово...">
+                        </div>
+                    </div>
+                    <button class="btn-5" onclick="checkAnswer3()">Проверить</button>
+                </div>
+                <div class="status-indicator-5" id="status3">
+                    <div class="status-dot-5"></div>
+                    <span id="status-text3">Не проверено</span>
+                </div>
+                
+                <button class="btn-5 btn-success-5" id="next-stage1" onclick="goToStage2()" style="margin-top: 20px; display: none;">
+                    Далее
+                </button>
+            </div>
+            
+            <!-- Этап 2: Дата рождения -->
+            <div class="stage" id="stage2">
+                <div class="message-box-5">
+                    <p class="message-text-5">
+                        Катя, твоя дата рождения — не простое число, оно тоже имеет значение. 
+                        Впиши его в 3-значном виде, а как догадайся сама, подсказок было достаточно)).
+                    </p>
+                    <p class="message-text-5">
+                        Убедимся, знаешь ли, когда ты родилась)
+                    </p>
+                </div>
+                
+                <div class="input-row-5">
+                    <div class="input-group-5">
+                        <label class="input-label-5" for="birthday">Дата рождения (3 цифры):</label>
+                        <input type="text" id="birthday" class="input-field-5" placeholder="XXX" maxlength="3">
+                    </div>
+                    <button class="btn-5" onclick="checkBirthday()">Ответить</button>
+                </div>
+                <div class="status-indicator-5" id="status-birthday">
+                    <div class="status-dot-5"></div>
+                    <span id="status-text-birthday">Не проверено</span>
+                </div>
+                
+                <button class="btn-5 btn-success-5" id="next-stage2" onclick="goToStage3()" style="margin-top: 20px; display: none;">
+                    Далее
+                </button>
+            </div>
+            
+            <!-- Этап 3: Буквы из ответов -->
+            <div class="stage" id="stage3">
+                <div class="message-box-5">
+                    <p class="message-text-5">
+                        Код 121 — это ещё не сам пароль, а подсказка: он указывает на номера букв в тех словах, которые ты уже отгадала. 
+                        Выпиши эти буквы в правильном порядке. Получится ключ!
+                    </p>
+                </div>
+                
+                <div class="input-row-5">
+                    <div class="input-group-5">
+                        <label class="input-label-5" for="letters">Буквы (3 буквы):</label>
+                        <input type="text" id="letters" class="input-field-5" placeholder="XXX" maxlength="3">
+                    </div>
+                    <button class="btn-5" onclick="checkLetters()">Проверить</button>
+                </div>
+                <div class="status-indicator-5" id="status-letters">
+                    <div class="status-dot-5"></div>
+                    <span id="status-text-letters">Не проверено</span>
+                </div>
+                
+                <button class="btn-5 btn-success-5" id="next-stage3" onclick="goToStage4()" style="margin-top: 20px; display: none;">
+                    Далее
+                </button>
+            </div>
+            
+            <!-- Этап 4: Финальный пароль -->
+            <div class="stage" id="stage4">
+                <div class="message-box-5">
+                    <p class="message-text-5">
+                        Последний шаг — и ты уже почти у цели! Тебе нужно присвоить каждой букве достойную 3-значное число. 
+                    </p>
+                    <p class="message-text-5">
+                        Уверена, ты справишься! 💫Введи пароль из 3 цифр:
+                    </p>
+                </div>
+                
+                <div class="password-container-5">
+                    <input type="text" id="final-password" class="password-input-5" placeholder="___" maxlength="3" oninput="formatPassword()">
+                    <button class="btn-5 btn-success-5" onclick="checkFinalPassword()" style="margin-top: 20px;">
+                        Проверить пароль
+                    </button>
+                </div>
+                <div class="status-indicator-5" id="status-final">
+                    <div class="status-dot-5"></div>
+                    <span id="status-text-final">Не проверено</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно перехода с первого слайда -->
+    <div class="modal-overlay transition-modal" id="transition-modal">
+        <div class="modal-content">
+            <p class="modal-text">Пораньше ты придешь к ответу, но 4 раза подкинь рублевую монету</p>
+            <div class="modal-buttons">
+                <button class="transition-btn" id="transition-ok-btn">Хорошо</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные для управления слайдами
+        let currentSlide = 1;
+        
+        // Функция для переключения слайдов
+        function goToSlide(slideNumber) {
+            // Скрываем все слайды
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            // Показываем нужный слайд
+            document.getElementById(`slide-${slideNumber}`).classList.add('active');
+            currentSlide = slideNumber;
+            
+            // Инициализация элементов слайда при переходе
+            if (slideNumber === 2) {
+                initSlide2();
+            } else if (slideNumber === 3) {
+                initSlide3();
+            } else if (slideNumber === 4) {
+                initSlide4();
+            } else if (slideNumber === 5) {
+                initSlide5();
+            }
+        }
+        
+        // Код для первого слайда
+        let buttonCaught = false;
+        let buttonClicked = false;
+        let timeLeft = 25;
+        let timerInterval = null;
+        let isMoving = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+        let lastMoveTime = 0;
+        let moveCooldown = false;
+        let buttonWidth = 0;
+        let buttonHeight = 0;
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Показываем первый слайд
+            goToSlide(1);
+            
+            // Инициализируем элементы первого слайда
+            initNumbersSlide1();
+            startTypingWelcomeText();
+            
+            // Настраиваем модальное окно перехода
+            setupTransitionModal();
+        });
+        
+        // Инициализация декоративных чисел для первого слайда
+        function initNumbersSlide1() {
+            const container = document.getElementById('numbers-container');
+            const count = 90;
+            
+            for (let i = 0; i < count; i++) {
+                const number = document.createElement('div');
+                number.className = 'number-25';
+                number.textContent = '25';
+                
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const size = 14 + Math.random() * 22;
+                const colors = ['#8a2be2', '#0000ff', '#ff0000', '#008000'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const rotation = -15 + Math.random() * 30;
+                
+                number.style.left = `${left}%`;
+                number.style.top = `${top}%`;
+                number.style.fontSize = `${size}px`;
+                number.style.color = color;
+                number.style.transform = `rotate(${rotation}deg)`;
+                
+                container.appendChild(number);
+            }
+        }
+        
+        // Печать приветственного текста
+        function startTypingWelcomeText() {
+            const textContent = document.getElementById('text-content');
+            const welcomeText = `Думала, что так легко отделалась? 😄
+Мы решили немного поиграть.
+Мы знаем, у тебя щас дикое желание нас послать, мы не против, пошли…`;
+            
+            let i = 0;
+            const speed = 40;
+            
+            function typeWriter() {
+                if (i < welcomeText.length) {
+                    textContent.textContent += welcomeText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, speed);
+                } else {
+                    const cursor = document.createElement('span');
+                    cursor.className = 'typing-cursor';
+                    textContent.appendChild(cursor);
+                    
+                    setTimeout(() => {
+                        textContent.removeChild(cursor);
+                        setupRunawayButton();
+                    }, 500);
+                }
+            }
+            
+            typeWriter();
+        }
+        
+        // Настройка убегающей кнопки
+        function setupRunawayButton() {
+            const button = document.getElementById('runaway-btn');
+            buttonWidth = button.offsetWidth;
+            buttonHeight = button.offsetHeight;
+            
+            button.style.display = 'block';
+            startEscapeTimer();
+            startAggressiveRunningAway();
+        }
+        
+        // Функция для ограничения позиции в пределах экрана
+        function clampPosition(x, y, btnWidth, btnHeight) {
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            const margin = 20;
+            
+            const minX = margin + btnWidth / 2;
+            const maxX = screenWidth - margin - btnWidth / 2;
+            const minY = margin + btnHeight / 2;
+            const maxY = screenHeight - margin - btnHeight / 2;
+            
+            return {
+                x: Math.max(minX, Math.min(maxX, x)),
+                y: Math.max(minY, Math.min(maxY, y))
+            };
+        }
+        
+        // Функция активного убегания кнопки
+        function startAggressiveRunningAway() {
+            const button = document.getElementById('runaway-btn');
+            
+            document.addEventListener('mousemove', handleAggressiveMouseMove);
+            document.addEventListener('touchmove', handleAggressiveTouchMove, { passive: false });
+            
+            function handleAggressiveMouseMove(e) {
+                if (buttonCaught || buttonClicked || moveCooldown) return;
+                
+                const mouseX = e.clientX;
+                const mouseY = e.clientY;
+                const currentTime = Date.now();
+                
+                const distanceFromLast = Math.sqrt(
+                    Math.pow(mouseX - lastMouseX, 2) + 
+                    Math.pow(mouseY - lastMouseY, 2)
+                );
+                const timeDiff = currentTime - lastMoveTime;
+                
+                if (timeDiff > 50 || distanceFromLast > 10) {
+                    aggressiveMoveButton(mouseX, mouseY);
+                    lastMouseX = mouseX;
+                    lastMouseY = mouseY;
+                    lastMoveTime = currentTime;
+                }
+            }
+            
+            function handleAggressiveTouchMove(e) {
+                if (buttonCaught || buttonClicked || moveCooldown) return;
+                
+                e.preventDefault();
+                const touchX = e.touches[0].clientX;
+                const touchY = e.touches[0].clientY;
+                aggressiveMoveButton(touchX, touchY);
+            }
+            
+            function aggressiveMoveButton(cursorX, cursorY) {
+                if (isMoving) return;
+                
+                isMoving = true;
+                
+                const buttonRect = button.getBoundingClientRect();
+                const buttonCenterX = buttonRect.left + buttonWidth / 2;
+                const buttonCenterY = buttonRect.top + buttonHeight / 2;
+                
+                const distance = Math.sqrt(
+                    Math.pow(cursorX - buttonCenterX, 2) + 
+                    Math.pow(cursorY - buttonCenterY, 2)
+                );
+                
+                if (distance < 250) {
+                    const screenWidth = window.innerWidth;
+                    const screenHeight = window.innerHeight;
+                    const margin = 50;
+                    
+                    const isNearLeftEdge = buttonCenterX < margin + buttonWidth;
+                    const isNearRightEdge = buttonCenterX > screenWidth - margin - buttonWidth;
+                    const isNearTopEdge = buttonCenterY < margin + buttonHeight;
+                    const isNearBottomEdge = buttonCenterY > screenHeight - margin - buttonHeight;
+                    
+                    let moveX, moveY;
+                    
+                    if (isNearLeftEdge || isNearRightEdge || isNearTopEdge || isNearBottomEdge) {
+                        const escapeX = isNearLeftEdge ? 1 : (isNearRightEdge ? -1 : (Math.random() > 0.5 ? 1 : -1));
+                        const escapeY = isNearTopEdge ? 1 : (isNearBottomEdge ? -1 : (Math.random() > 0.5 ? 1 : -1));
+                        
+                        moveX = escapeX * (180 + Math.random() * 120);
+                        moveY = escapeY * (180 + Math.random() * 120);
+                    } else {
+                        const dx = buttonCenterX - cursorX;
+                        const dy = buttonCenterY - cursorY;
+                        const length = Math.sqrt(dx * dx + dy * dy);
+                        const normX = dx / length;
+                        const normY = dy / length;
+                        
+                        moveX = normX * (200 + Math.random() * 100);
+                        moveY = normY * (200 + Math.random() * 100);
+                    }
+                    
+                    let newX = buttonCenterX + moveX;
+                    let newY = buttonCenterY + moveY;
+                    
+                    const clampedPos = clampPosition(newX, newY, buttonWidth, buttonHeight);
+                    newX = clampedPos.x;
+                    newY = clampedPos.y;
+                    
+                    const percentX = (newX / screenWidth) * 100;
+                    const percentY = (newY / screenHeight) * 100;
+                    
+                    button.style.transition = 'all 0.25s ease-out';
+                    button.style.left = `${percentX}%`;
+                    button.style.top = `${percentY}%`;
+                    button.style.transform = `translate(-50%, -50%)`;
+                    
+                    moveCooldown = true;
+                    setTimeout(() => {
+                        moveCooldown = false;
+                    }, 100);
+                    
+                    setTimeout(() => {
+                        isMoving = false;
+                    }, 250);
+                } else {
+                    isMoving = false;
+                }
+            }
+            
+            button.addEventListener('mouseenter', function() {
+                if (buttonCaught || buttonClicked || isMoving || moveCooldown) return;
+                
+                const buttonRect = button.getBoundingClientRect();
+                const buttonCenterX = buttonRect.left + buttonWidth / 2;
+                const buttonCenterY = buttonRect.top + buttonHeight / 2;
+                
+                const screenWidth = window.innerWidth;
+                const screenHeight = window.innerHeight;
+                const margin = 50;
+                
+                const isNearLeftEdge = buttonCenterX < margin + buttonWidth;
+                const isNearRightEdge = buttonCenterX > screenWidth - margin - buttonWidth;
+                const isNearTopEdge = buttonCenterY < margin + buttonHeight;
+                const isNearBottomEdge = buttonCenterY > screenHeight - margin - buttonHeight;
+                
+                let moveX, moveY;
+                
+                if (isNearLeftEdge || isNearRightEdge || isNearTopEdge || isNearBottomEdge) {
+                    const escapeX = isNearLeftEdge ? 1 : (isNearRightEdge ? -1 : (Math.random() > 0.5 ? 1 : -1));
+                    const escapeY = isNearTopEdge ? 1 : (isNearBottomEdge ? -1 : (Math.random() > 0.5 ? 1 : -1));
+                    
+                    moveX = escapeX * (150 + Math.random() * 100);
+                    moveY = escapeY * (150 + Math.random() * 100);
+                } else {
+                    const angle = Math.random() * Math.PI * 2;
+                    const force = 200;
+                    moveX = Math.cos(angle) * force;
+                    moveY = Math.sin(angle) * force;
+                }
+                
+                let newX = buttonCenterX + moveX;
+                let newY = buttonCenterY + moveY;
+                
+                const clampedPos = clampPosition(newX, newY, buttonWidth, buttonHeight);
+                newX = clampedPos.x;
+                newY = clampedPos.y;
+                
+                const percentX = (newX / screenWidth) * 100;
+                const percentY = (newY / screenHeight) * 100;
+                
+                button.style.transition = 'all 0.3s ease-out';
+                button.style.left = `${percentX}%`;
+                button.style.top = `${percentY}%`;
+                button.style.transform = `translate(-50%, -50%)`;
+            });
+            
+            window.aggressiveRunawayHandlers = {
+                mouse: handleAggressiveMouseMove,
+                touch: handleAggressiveTouchMove,
+                enter: function() {}
+            };
+        }
+        
+        // Таймер для возврата кнопки
+        function startEscapeTimer() {
+            const button = document.getElementById('runaway-btn');
+            const timerMessage = document.getElementById('timer-message');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                if (timeLeft <= 10 && timeLeft > 0) {
+                    timerMessage.textContent = `Кнопка устанет убегать через: ${timeLeft} сек`;
+                    timerMessage.classList.add('show');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    
+                    if (window.aggressiveRunawayHandlers) {
+                        document.removeEventListener('mousemove', window.aggressiveRunawayHandlers.mouse);
+                        document.removeEventListener('touchmove', window.aggressiveRunawayHandlers.touch);
+                        const button = document.getElementById('runaway-btn');
+                        button.removeEventListener('mouseenter', window.aggressiveRunawayHandlers.enter);
+                    }
+                    
+                    button.style.transition = 'all 2s cubic-bezier(0.68, -0.55, 0.27, 1.55)';
+                    button.style.left = '50%';
+                    button.style.top = '50%';
+                    
+                    timerMessage.textContent = 'ладно тыкай уже';
+                    timerMessage.classList.add('show');
+                    
+                    buttonCaught = true;
+                    button.classList.add('caught');
+                    button.addEventListener('click', handleButtonClick);
+                    
+                    setTimeout(() => {
+                        timerMessage.classList.remove('show');
+                    }, 5000);
+                }
+            }, 1000);
+        }
+        
+        // Обработчик клика по кнопке
+        function handleButtonClick() {
+            if (buttonClicked) return;
+            
+            buttonClicked = true;
+            const button = document.getElementById('runaway-btn');
+            const textContent = document.getElementById('text-content');
+            const bigButton = document.getElementById('big-btn');
+            const timerMessage = document.getElementById('timer-message');
+            
+            timerMessage.classList.remove('show');
+            
+            button.style.opacity = '0';
+            button.style.transform = 'translate(-50%, -50%) scale(0.5)';
+            setTimeout(() => {
+                button.style.display = 'none';
+            }, 500);
+            
+            const continuationText = `Без нашей помощи, даже нахуй послать ты нас не смогла, но умничка, почти поймала меня, эта была небольшая тренировка)
+Мы решили подготовить для тебя небольшой подарок — в день, когда ты совсем не ждёшь сюрприза. Ведь приятные впечатления не должны быть привязаны к какому-то конкретному дню — их можно дарить всегда! 
+Мы очень хотим вручить тебе этот подарок, но, к нашему сожалению, не смогли понять, что внутри, потому что не сумели разгадать пароль от замка — ну, мы же немного тупые 😅
+Поэтому оставляем тебе бокс с подарком с надеждой, что именно ты сможешь открыть его, разгадать ключ и получить удовольствие, как от процесса, так и от сюрприза!`;
+            
+            textContent.textContent = '';
+            
+            let i = 0;
+            const speed = 20;
+            
+            function typeWriter() {
+                if (i < continuationText.length) {
+                    textContent.textContent += continuationText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, speed);
+                } else {
+                    setTimeout(() => {
+                        bigButton.style.display = 'block';
+                        bigButton.style.animation = 'fadeIn 0.8s ease forwards';
+                    }, 800);
+                }
+            }
+            
+            typeWriter();
+            button.removeEventListener('click', handleButtonClick);
+        }
+        
+        // Настройка модального окна перехода
+        function setupTransitionModal() {
+            const bigButton = document.getElementById('big-btn');
+            const transitionModal = document.getElementById('transition-modal');
+            const transitionOkBtn = document.getElementById('transition-ok-btn');
+            
+            // Обработчик клика по большой кнопке
+            bigButton.addEventListener('click', function() {
+                openModal('transition-modal');
+            });
+            
+            // Обработчик клика по кнопке "Хорошо"
+            transitionOkBtn.addEventListener('click', function() {
+                closeModal('transition-modal');
+                goToSlide(2);
+            });
+        }
+        
+        // Код для второго слайда
+        const imagesSlide2 = [
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Catherine_I_of_Russia_1725.jpg/985px-Catherine_I_of_Russia_1725.jpg',
+            'https://i.pinimg.com/736x/b9/20/48/b9204877d434be9fc6c1a62ad5a468be.jpg',
+            'https://i.pinimg.com/originals/31/f3/62/31f3623e10a591f8600887ab6efa967d.jpg',
+            'https://i.pinimg.com/736x/f0/b4/9c/f0b49cfabeb0e9fe98c15b8644c19c01.jpg',
+            'https://i.pinimg.com/736x/58/6e/8e/586e8e12159ded7a5f395c84fe9b3080.jpg',
+            'https://i.pinimg.com/736x/58/6e/8e/586e8e12159ded7a5f395c84fe9b3080.jpg',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Catherine_I_of_Russia_by_Nattier.jpg/960px-Catherine_I_of_Russia_by_Nattier.jpg'
+        ];
+        
+        let timeLeftSlide2 = 300;
+        let timerIntervalSlide2 = null;
+        let hintEnabledSlide2 = false;
+        
+        // Инициализация второго слайда
+        function initSlide2() {
+            initImagesSlide2();
+            initNumbersSlide2();
+            startTimerSlide2();
+            
+            window.addEventListener('resize', function() {
+                document.getElementById('images-container-2').innerHTML = '';
+                document.getElementById('numbers-container-2').innerHTML = '';
+                initImagesSlide2();
+                initNumbersSlide2();
+            });
+        }
+        
+        // Инициализация декоративных изображений Екатерины для второго слайда
+        function initImagesSlide2() {
+            const container = document.getElementById('images-container-2');
+            const totalImages = 25;
+            
+            const contentContainer = document.querySelector('.content-container-2');
+            const containerRect = contentContainer.getBoundingClientRect();
+            
+            const forbiddenZone = {
+                left: containerRect.left - 50,
+                right: containerRect.right + 50,
+                top: containerRect.top - 50,
+                bottom: containerRect.bottom + 50
+            };
+            
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            for (let i = 0; i < totalImages; i++) {
+                const img = document.createElement('img');
+                img.className = 'decorative-image';
+                
+                const randomImageIndex = Math.floor(Math.random() * imagesSlide2.length);
+                img.src = imagesSlide2[randomImageIndex];
+                
+                const size = 100 + Math.random() * 100;
+                img.style.width = `${size}px`;
+                img.style.height = `${size}px`;
+                
+                let attempts = 0;
+                let x, y;
+                
+                do {
+                    x = Math.random() * (screenWidth - size);
+                    y = Math.random() * (screenHeight - size);
+                    attempts++;
+                    
+                    if (attempts > 50) break;
+                    
+                } while (
+                    x + size > forbiddenZone.left && 
+                    x < forbiddenZone.right && 
+                    y + size > forbiddenZone.top && 
+                    y < forbiddenZone.bottom
+                );
+                
+                img.style.left = `${x}px`;
+                img.style.top = `${y}px`;
+                
+                const rotation = -25 + Math.random() * 50;
+                img.style.transform = `rotate(${rotation}deg)`;
+                
+                const opacity = 0.5 + Math.random() * 0.3;
+                img.style.opacity = opacity;
+                
+                container.appendChild(img);
+            }
+        }
+        
+        // Инициализация декоративных чисел 1-9 для второго слайда
+        function initNumbersSlide2() {
+            const container = document.getElementById('numbers-container-2');
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            
+            const contentContainer = document.querySelector('.content-container-2');
+            const containerRect = contentContainer.getBoundingClientRect();
+            
+            const forbiddenZone = {
+                left: containerRect.left - 30,
+                right: containerRect.right + 30,
+                top: containerRect.top - 30,
+                bottom: containerRect.bottom + 30
+            };
+            
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            numbers.forEach(num => {
+                const count = (num === 1 || num === 4) ? 6 : 5;
+                
+                for (let i = 0; i < count; i++) {
+                    const number = document.createElement('div');
+                    number.className = 'number';
+                    number.textContent = num;
+                    
+                    const size = 40 + Math.random() * 50;
+                    number.style.fontSize = `${size}px`;
+                    
+                    const colors = [
+                        '#8a2be2', '#0000ff', '#ff0000', '#008000', 
+                        '#ff8c00', '#9400d3', '#ff1493', '#00ced1', '#ff4500',
+                        '#32cd32', '#ff00ff', '#00ff00', '#ffff00'
+                    ];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    number.style.color = color;
+                    
+                    let attempts = 0;
+                    let x, y;
+                    
+                    do {
+                        x = Math.random() * (screenWidth - size * 1.5);
+                        y = Math.random() * (screenHeight - size * 1.5);
+                        attempts++;
+                        
+                        if (attempts > 30) break;
+                        
+                    } while (
+                        x + size > forbiddenZone.left && 
+                        x < forbiddenZone.right && 
+                        y + size > forbiddenZone.top && 
+                        y < forbiddenZone.bottom
+                    );
+                    
+                    number.style.left = `${x}px`;
+                    number.style.top = `${y}px`;
+                    
+                    const rotation = -30 + Math.random() * 60;
+                    number.style.transform = `rotate(${rotation}deg)`;
+                    
+                    const opacity = 0.7 + Math.random() * 0.2;
+                    number.style.opacity = opacity;
+                    
+                    container.appendChild(number);
+                }
+            });
+        }
+        
+        // Запуск таймера для второго слайда
+        function startTimerSlide2() {
+            updateTimerDisplaySlide2();
+            
+            timerIntervalSlide2 = setInterval(() => {
+                timeLeftSlide2--;
+                updateTimerDisplaySlide2();
+                
+                if (timeLeftSlide2 <= 0) {
+                    clearInterval(timerIntervalSlide2);
+                    enableHintSlide2();
+                }
+            }, 1000);
+        }
+        
+        // Обновление отображения таймера для второго слайда
+        function updateTimerDisplaySlide2() {
+            const timerElement = document.getElementById('timer-2');
+            const minutes = Math.floor(timeLeftSlide2 / 60);
+            const seconds = timeLeftSlide2 % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeftSlide2 <= 60) {
+                timerElement.style.color = '#ff0000';
+            } else if (timeLeftSlide2 <= 120) {
+                timerElement.style.color = '#ff8c00';
+            }
+        }
+        
+        // Активация кнопки подсказки для второго слайда
+        function enableHintSlide2() {
+            hintEnabledSlide2 = true;
+            const hintBtn = document.getElementById('hint-btn');
+            hintBtn.disabled = false;
+            hintBtn.style.backgroundColor = '#4b0082';
+            hintBtn.style.color = 'white';
+            hintBtn.textContent = 'Показать подсказку';
+            
+            hintBtn.style.animation = 'pulse 1.5s infinite';
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes pulse {
+                    0% { box-shadow: 0 0 0 0 rgba(75, 0, 130, 0.7); }
+                    70% { box-shadow: 0 0 0 10px rgba(75, 0, 130, 0); }
+                    100% { box-shadow: 0 0 0 0 rgba(75, 0, 130, 0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Показать подсказку для второго слайда
+        function showHintSlide2() {
+            openModal('hint-modal');
+        }
+        
+        // Проверка ответа для второго слайда
+        function checkAnswerSlide2() {
+            const answerInput = document.getElementById('answer');
+            const userAnswer = answerInput.value.trim().toLowerCase();
+            
+            const correctAnswers = ['гравитация', 'притяжение'];
+            
+            if (userAnswer === '') {
+                alert('Пожалуйста, введите ответ!');
+                return;
+            }
+            
+            if (correctAnswers.includes(userAnswer)) {
+                if (userAnswer === 'притяжение') {
+                    openModal('attraction-modal');
+                } else {
+                    openModal('correct-modal');
+                }
+            } else {
+                openModal('wrong-modal');
+            }
+        }
+        
+        // Код для третьего слайда
+        const imagesSlide3 = [
+            'https://i.pinimg.com/736x/39/e3/d3/39e3d3b1eb3397837b55dea53c09da42.jpg',
+            'https://i.pinimg.com/736x/92/5a/48/925a48a5bd767e86a97af1899322f3cc.jpg',
+            'https://i.pinimg.com/736x/c5/fc/92/c5fc92b10c990fc1af4e06c23e1dd99f.jpg',
+            'https://serpuhov-museum.ru/wp-content/uploads/2022/05/Portret-Ekateriny-II-.jpg',
+            'https://i.pinimg.com/736x/35/02/63/3502636b98c8c65769fb937e48c990b1.jpg',            
+        ];
+        
+        let timeLeftSlide3 = 300;
+        let timerIntervalSlide3 = null;
+        let hintEnabledSlide3 = false;
+        let secretTimeLeftSlide3 = 0;
+        let secretTimerIntervalSlide3 = null;
+        
+        // Инициализация третьего слайда
+        function initSlide3() {
+            initImagesSlide3();
+            initNumbersSlide3();
+            startTimerSlide3();
+            startSecretTimerSlide3();
+            
+            window.addEventListener('resize', function() {
+                document.getElementById('images-container-3').innerHTML = '';
+                document.getElementById('numbers-container-3').innerHTML = '';
+                initImagesSlide3();
+                initNumbersSlide3();
+            });
+            
+            // Обработчик нажатия Enter для третьего слайда
+            const answerInput = document.getElementById('answer-3');
+            if (answerInput) {
+                answerInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        checkAnswerSlide3();
+                    }
+                });
+            }
+        }
+        
+        // Инициализация декоративных изображений Екатерины для третьего слайда
+        function initImagesSlide3() {
+            const container = document.getElementById('images-container-3');
+            const totalImages = 25;
+            
+            const contentContainer = document.querySelector('.content-container-3');
+            const containerRect = contentContainer.getBoundingClientRect();
+            
+            const forbiddenZone = {
+                left: containerRect.left - 50,
+                right: containerRect.right + 50,
+                top: containerRect.top - 50,
+                bottom: containerRect.bottom + 50
+            };
+            
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            for (let i = 0; i < totalImages; i++) {
+                const img = document.createElement('img');
+                img.className = 'decorative-image';
+                
+                const randomImageIndex = Math.floor(Math.random() * imagesSlide3.length);
+                img.src = imagesSlide3[randomImageIndex];
+                
+                const size = 100 + Math.random() * 100;
+                img.style.width = `${size}px`;
+                img.style.height = `${size}px`;
+                
+                let attempts = 0;
+                let x, y;
+                
+                do {
+                    x = Math.random() * (screenWidth - size);
+                    y = Math.random() * (screenHeight - size);
+                    attempts++;
+                    
+                    if (attempts > 50) break;
+                    
+                } while (
+                    x + size > forbiddenZone.left && 
+                    x < forbiddenZone.right && 
+                    y + size > forbiddenZone.top && 
+                    y < forbiddenZone.bottom
+                );
+                
+                img.style.left = `${x}px`;
+                img.style.top = `${y}px`;
+                
+                const rotation = -25 + Math.random() * 50;
+                img.style.transform = `rotate(${rotation}deg)`;
+                
+                const opacity = 0.5 + Math.random() * 0.3;
+                img.style.opacity = opacity;
+                
+                container.appendChild(img);
+            }
+        }
+        
+        // Инициализация декоративных чисел 1-9 для третьего слайда
+        function initNumbersSlide3() {
+            const container = document.getElementById('numbers-container-3');
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            
+            const contentContainer = document.querySelector('.content-container-3');
+            const containerRect = contentContainer.getBoundingClientRect();
+            
+            const forbiddenZone = {
+                left: containerRect.left - 30,
+                right: containerRect.right + 30,
+                top: containerRect.top - 30,
+                bottom: containerRect.bottom + 30
+            };
+            
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            // Специальный цвет для цифр 2 и 5
+            const specialColor = '#ff6b6b';
+            const specialColorAlt = '#ff4757';
+            
+            numbers.forEach(num => {
+                const count = (num === 2 || num === 5) ? 6 : 5;
+                
+                for (let i = 0; i < count; i++) {
+                    const number = document.createElement('div');
+                    number.className = 'number';
+                    number.textContent = num;
+                    
+                    const size = 40 + Math.random() * 50;
+                    number.style.fontSize = `${size}px`;
+                    
+                    let color;
+                    if (num === 2 || num === 5) {
+                        color = (i % 2 === 0) ? specialColor : specialColorAlt;
+                    } else {
+                        const colors = [
+                            '#0000ff', '#008000', '#ff8c00', '#9400d3', '#ff1493', 
+                            '#00ced1', '#ff4500', '#32cd32', '#ff00ff', '#00ff00', '#ffff00'
+                        ];
+                        color = colors[Math.floor(Math.random() * colors.length)];
+                    }
+                    number.style.color = color;
+                    
+                    let attempts = 0;
+                    let x, y;
+                    
+                    do {
+                        x = Math.random() * (screenWidth - size * 1.5);
+                        y = Math.random() * (screenHeight - size * 1.5);
+                        attempts++;
+                        
+                        if (attempts > 30) break;
+                        
+                    } while (
+                        x + size > forbiddenZone.left && 
+                        x < forbiddenZone.right && 
+                        y + size > forbiddenZone.top && 
+                        y < forbiddenZone.bottom
+                    );
+                    
+                    number.style.left = `${x}px`;
+                    number.style.top = `${y}px`;
+                    
+                    const rotation = -30 + Math.random() * 60;
+                    number.style.transform = `rotate(${rotation}deg)`;
+                    
+                    const opacity = 0.7 + Math.random() * 0.2;
+                    number.style.opacity = opacity;
+                    
+                    container.appendChild(number);
+                }
+            });
+        }
+        
+        // Запуск таймера для третьего слайда
+        function startTimerSlide3() {
+            updateTimerDisplaySlide3();
+            
+            timerIntervalSlide3 = setInterval(() => {
+                timeLeftSlide3--;
+                updateTimerDisplaySlide3();
+                
+                if (timeLeftSlide3 <= 0) {
+                    clearInterval(timerIntervalSlide3);
+                    enableHintSlide3();
+                }
+            }, 1000);
+        }
+        
+        // Обновление отображения таймера для третьего слайда
+        function updateTimerDisplaySlide3() {
+            const timerElement = document.getElementById('timer-3');
+            const minutes = Math.floor(timeLeftSlide3 / 60);
+            const seconds = timeLeftSlide3 % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeftSlide3 <= 60) {
+                timerElement.style.color = '#ff0000';
+            } else if (timeLeftSlide3 <= 120) {
+                timerElement.style.color = '#ff8c00';
+            }
+        }
+        
+        // Активация кнопки подсказки для третьего слайда
+        function enableHintSlide3() {
+            hintEnabledSlide3 = true;
+            const hintBtn = document.getElementById('hint-btn-3');
+            hintBtn.disabled = false;
+            hintBtn.style.backgroundColor = '#ff4757';
+            hintBtn.style.color = 'white';
+            hintBtn.textContent = 'Показать подсказку';
+            
+            hintBtn.style.animation = 'pulse 1.5s infinite';
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes pulse {
+                    0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+                    70% { box-shadow: 0 0 0 10px rgba(255, 71, 87, 0); }
+                    100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Показать подсказку для третьего слайда
+        function showHintSlide3() {
+            openModal('hint-modal-3');
+        }
+        
+        // Проверка ответа для третьего слайда
+        function checkAnswerSlide3() {
+            const answerInput = document.getElementById('answer-3');
+            const userAnswer = answerInput.value.trim().toLowerCase();
+            
+            const correctAnswers = ['идея'];
+            const closeAnswers = ['мысль', 'размышление', 'замысел'];
+            
+            if (userAnswer === '') {
+                alert('Пожалуйста, введите ответ!');
+                return;
+            }
+            
+            if (correctAnswers.includes(userAnswer)) {
+                openModal('correct-modal-3');
+            } else if (closeAnswers.includes(userAnswer)) {
+                openModal('close-modal-3');
+            } else {
+                openModal('wrong-modal-3');
+            }
+        }
+        
+        // Секретный таймер для третьего слайда
+        function startSecretTimerSlide3() {
+            secretTimeLeftSlide3 = 0;
+            updateSecretTimerDisplaySlide3();
+            
+            secretTimerIntervalSlide3 = setInterval(() => {
+                secretTimeLeftSlide3++;
+                updateSecretTimerDisplaySlide3();
+            }, 1000);
+        }
+        
+        function updateSecretTimerDisplaySlide3() {
+            const secretTimerElement = document.getElementById('secret-timer-3');
+            const minutes = Math.floor(secretTimeLeftSlide3 / 60);
+            const seconds = secretTimeLeftSlide3 % 60;
+            secretTimerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Показать секретное сообщение для третьего слайда
+        function showSecretMessageSlide3() {
+            openModal('secret-modal-3');
+        }
+        
+        // Код для четвертого слайда
+        const imagesSlide4 = [
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg',
+            'https://radika1.link/2026/01/29/photo_2025-12-05_10-32-05499e2d34ac91bbf3.jpg'
+        ];
+        
+        let timeLeft1Slide4 = 120;
+        let timeLeft2Slide4 = 300;
+        let timerInterval1Slide4 = null;
+        let timerInterval2Slide4 = null;
+        let hint1EnabledSlide4 = false;
+        let hint2EnabledSlide4 = false;
+        let answer1CorrectSlide4 = false;
+        let answer2CorrectSlide4 = false;
+        let secretTimeElapsedSlide4 = 0;
+        let secretTimerIntervalSlide4 = null;
+        
+        // Инициализация четвертого слайда
+        function initSlide4() {
+            initImagesSlide4();
+            initNumbersSlide4();
+            startTimer1Slide4();
+            startTimer2Slide4();
+            startSecretTimerSlide4();
+            
+            window.addEventListener('resize', function() {
+                document.getElementById('images-container-4').innerHTML = '';
+                document.getElementById('numbers-container-4').innerHTML = '';
+                initImagesSlide4();
+                initNumbersSlide4();
+            });
+        }
+        
+        // Инициализация декоративных изображений для четвертого слайда
+        function initImagesSlide4() {
+            const container = document.getElementById('images-container-4');
+            const totalImages = 20;
+            
+            const contentContainer = document.querySelector('.content-container-4');
+            const containerRect = contentContainer.getBoundingClientRect();
+            
+            const forbiddenZone = {
+                left: containerRect.left - 40,
+                right: containerRect.right + 40,
+                top: containerRect.top - 40,
+                bottom: containerRect.bottom + 40
+            };
+            
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            for (let i = 0; i < totalImages; i++) {
+                const img = document.createElement('img');
+                img.className = 'decorative-image';
+                
+                img.src = imagesSlide4[0];
+                
+                const size = 80 + Math.random() * 70;
+                img.style.width = `${size}px`;
+                img.style.height = `${size}px`;
+                
+                let attempts = 0;
+                let x, y;
+                
+                do {
+                    x = Math.random() * (screenWidth - size);
+                    y = Math.random() * (screenHeight - size);
+                    attempts++;
+                    
+                    if (attempts > 50) break;
+                    
+                } while (
+                    x + size > forbiddenZone.left && 
+                    x < forbiddenZone.right && 
+                    y + size > forbiddenZone.top && 
+                    y < forbiddenZone.bottom
+                );
+                
+                img.style.left = `${x}px`;
+                img.style.top = `${y}px`;
+                
+                const rotation = -25 + Math.random() * 50;
+                img.style.transform = `rotate(${rotation}deg)`;
+                
+                const opacity = 0.5 + Math.random() * 0.3;
+                img.style.opacity = opacity;
+                
+                container.appendChild(img);
+            }
+        }
+        
+        // Инициализация декоративных чисел для четвертого слайда
+        function initNumbersSlide4() {
+            const container = document.getElementById('numbers-container-4');
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            
+            const contentContainer = document.querySelector('.content-container-4');
+            const containerRect = contentContainer.getBoundingClientRect();
+            
+            const forbiddenZone = {
+                left: containerRect.left - 25,
+                right: containerRect.right + 25,
+                top: containerRect.top - 25,
+                bottom: containerRect.bottom + 25
+            };
+            
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            numbers.forEach(num => {
+                const count = (num === 1 || num === 2) ? 6 : 5;
+                
+                for (let i = 0; i < count; i++) {
+                    const number = document.createElement('div');
+                    number.className = 'number';
+                    number.textContent = num;
+                    
+                    const size = 30 + Math.random() * 40;
+                    number.style.fontSize = `${size}px`;
+                    
+                    const colors = [
+                        '#4CAF50', '#2E7D32', '#ff6b6b', '#0000ff', '#ff8c00', 
+                        '#9400d3', '#ff1493', '#00ced1', '#ff4500', '#32cd32', 
+                        '#ff00ff', '#00ff00', '#ffff00', '#8a2be2', '#ff4757'
+                    ];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    number.style.color = color;
+                    
+                    let attempts = 0;
+                    let x, y;
+                    
+                    do {
+                        x = Math.random() * (screenWidth - size * 1.5);
+                        y = Math.random() * (screenHeight - size * 1.5);
+                        attempts++;
+                        
+                        if (attempts > 30) break;
+                        
+                    } while (
+                        x + size > forbiddenZone.left && 
+                        x < forbiddenZone.right && 
+                        y + size > forbiddenZone.top && 
+                        y < forbiddenZone.bottom
+                    );
+                    
+                    number.style.left = `${x}px`;
+                    number.style.top = `${y}px`;
+                    
+                    const rotation = -30 + Math.random() * 60;
+                    number.style.transform = `rotate(${rotation}deg)`;
+                    
+                    const opacity = 0.7 + Math.random() * 0.2;
+                    number.style.opacity = opacity;
+                    
+                    container.appendChild(number);
+                }
+            });
+        }
+        
+        // Запуск таймера для подсказки 1 четвертого слайда
+        function startTimer1Slide4() {
+            updateTimerDisplay1Slide4();
+            
+            timerInterval1Slide4 = setInterval(() => {
+                timeLeft1Slide4--;
+                updateTimerDisplay1Slide4();
+                
+                if (timeLeft1Slide4 <= 0) {
+                    clearInterval(timerInterval1Slide4);
+                    enableHint1Slide4();
+                }
+            }, 1000);
+        }
+        
+        // Запуск таймера для подсказки 2 четвертого слайда
+        function startTimer2Slide4() {
+            updateTimerDisplay2Slide4();
+            
+            timerInterval2Slide4 = setInterval(() => {
+                timeLeft2Slide4--;
+                updateTimerDisplay2Slide4();
+                
+                if (timeLeft2Slide4 <= 0) {
+                    clearInterval(timerInterval2Slide4);
+                    enableHint2Slide4();
+                }
+            }, 1000);
+        }
+        
+        // Обновление отображения таймера 1 четвертого слайда
+        function updateTimerDisplay1Slide4() {
+            const timerElement = document.getElementById('timer1-4');
+            const minutes = Math.floor(timeLeft1Slide4 / 60);
+            const seconds = timeLeft1Slide4 % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft1Slide4 <= 30) {
+                timerElement.style.color = '#ff0000';
+            } else if (timeLeft1Slide4 <= 60) {
+                timerElement.style.color = '#ff8c00';
+            }
+        }
+        
+        // Обновление отображения таймера 2 четвертого слайда
+        function updateTimerDisplay2Slide4() {
+            const timerElement = document.getElementById('timer2-4');
+            const minutes = Math.floor(timeLeft2Slide4 / 60);
+            const seconds = timeLeft2Slide4 % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft2Slide4 <= 60) {
+                timerElement.style.color = '#ff0000';
+            } else if (timeLeft2Slide4 <= 120) {
+                timerElement.style.color = '#ff8c00';
+            }
+        }
+        
+        // Активация кнопки подсказки 1 четвертого слайда
+        function enableHint1Slide4() {
+            hint1EnabledSlide4 = true;
+            const hintBtn = document.getElementById('hint1-btn-4');
+            hintBtn.disabled = false;
+            hintBtn.style.backgroundColor = '#2E7D32';
+            hintBtn.style.color = 'white';
+            hintBtn.textContent = 'Я не тупая, подскажи';
+            
+            hintBtn.style.animation = 'pulse 1.5s infinite';
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes pulse {
+                    0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7); }
+                    70% { box-shadow: 0 0 0 10px rgba(46, 125, 50, 0); }
+                    100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Активация кнопки подсказки 2 четвертого слайда
+        function enableHint2Slide4() {
+            hint2EnabledSlide4 = true;
+            const hintBtn = document.getElementById('hint2-btn-4');
+            hintBtn.disabled = false;
+            hintBtn.style.backgroundColor = '#2E7D32';
+            hintBtn.style.color = 'white';
+            hintBtn.textContent = 'Еще раз подскажи)';
+            
+            hintBtn.style.animation = 'pulse 1.5s infinite';
+        }
+        
+        // Показать подсказку 1 четвертого слайда
+        function showHint1Slide4() {
+            if (hint1EnabledSlide4) {
+                openModal('hint1-modal-4');
+            }
+        }
+        
+        // Показать подсказку 2 четвертого слайда
+        function showHint2Slide4() {
+            if (hint2EnabledSlide4) {
+                openModal('hint2-modal-4');
+            }
+        }
+        
+        // Проверка первого ответа четвертого слайда
+        function checkAnswer1Slide4() {
+            const answerInput = document.getElementById('answer1-4');
+            const userAnswer = answerInput.value.trim().toLowerCase();
+            
+            const correctAnswers = ['бедный', 'бедная'];
+            
+            if (userAnswer === '') {
+                alert('Пожалуйста, введите ответ для первого вопроса!');
+                return;
+            }
+            
+            if (correctAnswers.includes(userAnswer)) {
+                answer1CorrectSlide4 = true;
+                updateStatusSlide4(1, true, 'Верно!');
+                if (answer1CorrectSlide4 && answer2CorrectSlide4) {
+                    setTimeout(() => openModal('correct-modal-4'), 300);
+                }
+            } else {
+                answer1CorrectSlide4 = false;
+                updateStatusSlide4(1, false, 'Неверно');
+                openModal('wrong1-modal-4');
+            }
+        }
+        
+        // Проверка второго ответа четвертого слайда
+        function checkAnswer2Slide4() {
+            const answerInput = document.getElementById('answer2-4');
+            const userAnswer = answerInput.value.trim().toLowerCase();
+            
+            const correctAnswers = ['богатый', 'богатая'];
+            
+            if (userAnswer === '') {
+                alert('Пожалуйста, введите ответ для второго вопроса!');
+                return;
+            }
+            
+            if (correctAnswers.includes(userAnswer)) {
+                answer2CorrectSlide4 = true;
+                updateStatusSlide4(2, true, 'Верно!');
+                if (answer1CorrectSlide4 && answer2CorrectSlide4) {
+                    setTimeout(() => openModal('correct-modal-4'), 300);
+                }
+            } else {
+                answer2CorrectSlide4 = false;
+                updateStatusSlide4(2, false, 'Неверно');
+                openModal('wrong2-modal-4');
+            }
+        }
+        
+        // Обновление статуса ответа четвертого слайда
+        function updateStatusSlide4(answerNum, isCorrect, text) {
+            const statusDot = document.getElementById(`status${answerNum}-4`);
+            const statusText = document.getElementById(`status-text${answerNum}-4`);
+            
+            if (isCorrect) {
+                statusDot.className = 'status-dot correct';
+                statusText.textContent = text;
+                statusText.style.color = '#4CAF50';
+            } else {
+                statusDot.className = 'status-dot incorrect';
+                statusText.textContent = text;
+                statusText.style.color = '#f44336';
+            }
+        }
+        
+        // Запуск секретного таймера четвертого слайда
+        function startSecretTimerSlide4() {
+            secretTimerIntervalSlide4 = setInterval(() => {
+                secretTimeElapsedSlide4++;
+                updateSecretTimerDisplaySlide4();
+            }, 1000);
+        }
+        
+        // Обновление отображения секретного таймера четвертого слайда
+        function updateSecretTimerDisplaySlide4() {
+            const timerElement = document.getElementById('secret-timer-4');
+            const minutes = Math.floor(secretTimeElapsedSlide4 / 60);
+            const seconds = secretTimeElapsedSlide4 % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Показать секретное сообщение четвертого слайда
+        function showSecretMessageSlide4() {
+            openModal('secret-modal-4');
+        }
+        
+        // Код для пятого слайда (Финальный этап)
+        let stage = 1;
+        let answersCorrect = [false, false, false];
+        let birthdayCorrect = false;
+        let lettersCorrect = false;
+        
+        // Инициализация пятого слайда
+        function initSlide5() {
+            // Настройка обработчиков Enter
+            document.getElementById('answer1').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkAnswer1();
+            });
+            document.getElementById('answer2').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkAnswer2();
+            });
+            document.getElementById('answer3a').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkAnswer3();
+            });
+            document.getElementById('answer3b').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkAnswer3();
+            });
+            document.getElementById('birthday').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkBirthday();
+            });
+            document.getElementById('letters').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkLetters();
+            });
+            document.getElementById('final-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkFinalPassword();
+            });
+            
+            // Форматирование поля пароля
+            document.getElementById('final-password').addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
+        
+        // Проверка ответа 1
+        function checkAnswer1() {
+            const answer = document.getElementById('answer1').value.trim().toLowerCase();
+            const correctAnswers = ['гравитация', 'притяжение'];
+            
+            if (answer === '') {
+                alert('Пожалуйста, введите ответ на первый вопрос!');
+                return;
+            }
+            
+            if (correctAnswers.includes(answer)) {
+                updateStatus('1', true, 'Верно!');
+                answersCorrect[0] = true;
+            } else {
+                updateStatus('1', false, 'Неверно, попробуй еще раз');
+                answersCorrect[0] = false;
+            }
+            
+            checkAllAnswers();
+        }
+        
+        // Проверка ответа 2
+        function checkAnswer2() {
+            const answer = document.getElementById('answer2').value.trim().toLowerCase();
+            const correctAnswers = ['идея'];
+            
+            if (answer === '') {
+                alert('Пожалуйста, введите ответ на второй вопрос!');
+                return;
+            }
+            
+            if (correctAnswers.includes(answer)) {
+                updateStatus('2', true, 'Верно!');
+                answersCorrect[1] = true;
+            } else {
+                updateStatus('2', false, 'Неверно, попробуй еще раз');
+                answersCorrect[1] = false;
+            }
+            
+            checkAllAnswers();
+        }
+        
+        // Проверка ответа 3
+        function checkAnswer3() {
+            const answer1 = document.getElementById('answer3a').value.trim().toLowerCase();
+            const answer2 = document.getElementById('answer3b').value.trim().toLowerCase();
+            
+            if (answer1 === '' || answer2 === '') {
+                alert('Пожалуйста, введите оба ответа на третий вопрос!');
+                return;
+            }
+            
+            // Проверка комбинаций
+            const correctCombinations = [
+                ['бедный', 'богатый'],
+                ['богатый', 'бедный'],
+                ['бедная', 'богатая'],
+                ['богатая', 'бедная']
+            ];
+            
+            let isCorrect = false;
+            for (let combo of correctCombinations) {
+                if ((answer1 === combo[0] && answer2 === combo[1]) ||
+                    (answer1 === combo[1] && answer2 === combo[0])) {
+                    isCorrect = true;
+                    break;
+                }
+            }
+            
+            if (isCorrect) {
+                updateStatus('3', true, 'Верно!');
+                answersCorrect[2] = true;
+            } else {
+                updateStatus('3', false, 'Неверно, попробуй еще раз');
+                answersCorrect[2] = false;
+            }
+            
+            checkAllAnswers();
+        }
+        
+        // Проверка всех ответов
+        function checkAllAnswers() {
+            const allCorrect = answersCorrect.every(answer => answer === true);
+            const nextBtn = document.getElementById('next-stage1');
+            
+            if (allCorrect) {
+                nextBtn.style.display = 'inline-flex';
+                nextBtn.classList.add('celebrate');
+                setTimeout(() => nextBtn.classList.remove('celebrate'), 1500);
+            } else {
+                nextBtn.style.display = 'none';
+            }
+        }
+        
+        // Проверка даты рождения - ПРАВИЛЬНЫЙ ОТВЕТ: 121
+        function checkBirthday() {
+            const answer = document.getElementById('birthday').value.trim();
+            const correctAnswer = '121'; // ПРАВИЛЬНЫЙ ОТВЕТ
+            
+            if (answer === '') {
+                alert('Пожалуйста, введите дату рождения!');
+                return;
+            }
+            
+            if (answer === correctAnswer) {
+                updateStatus('birthday', true, 'Верно!');
+                birthdayCorrect = true;
+                document.getElementById('next-stage2').style.display = 'inline-flex';
+                document.getElementById('next-stage2').classList.add('celebrate');
+                setTimeout(() => document.getElementById('next-stage2').classList.remove('celebrate'), 1500);
+            } else {
+                updateStatus('birthday', false, 'Неверно, попробуй еще раз');
+                birthdayCorrect = false;
+                document.getElementById('next-stage2').style.display = 'none';
+            }
+        }
+        
+        // Проверка букв
+        function checkLetters() {
+            const answer = document.getElementById('letters').value.trim();
+            
+            if (answer === '') {
+                alert('Пожалуйста, введите буквы!');
+                return;
+            }
+            
+            // Проверяем, содержит ли ответ цифры
+            if (/\d/.test(answer)) {
+                updateStatus('letters', false, 'Ответ должен содержать только буквы!');
+                lettersCorrect = false;
+                document.getElementById('next-stage3').style.display = 'none';
+                return;
+            }
+            
+            const upperAnswer = answer.toUpperCase();
+            const correctAnswer = 'ГДБ';
+            
+            if (upperAnswer === correctAnswer) {
+                updateStatus('letters', true, 'Верно!');
+                lettersCorrect = true;
+                document.getElementById('next-stage3').style.display = 'inline-flex';
+                document.getElementById('next-stage3').classList.add('celebrate');
+                setTimeout(() => document.getElementById('next-stage3').classList.remove('celebrate'), 1500);
+            } else if (upperAnswer === 'ГДБ'.split('').sort().join('')) {
+                updateStatus('letters', false, 'Буквы правильные, но порядок неверный!');
+                lettersCorrect = false;
+                document.getElementById('next-stage3').style.display = 'none';
+            } else {
+                updateStatus('letters', false, 'Неверно, попробуй еще раз');
+                lettersCorrect = false;
+                document.getElementById('next-stage3').style.display = 'none';
+            }
+        }
+        
+        // Проверка финального пароля
+        function checkFinalPassword() {
+            const answer = document.getElementById('final-password').value.trim();
+            const correctAnswer = '452';
+            
+            if (answer === '') {
+                alert('Пожалуйста, введите пароль!');
+                return;
+            }
+            
+            if (answer === correctAnswer) {
+                updateStatus('final', true, 'Правильно!');
+                
+                // Создаем финальное сообщение
+                const finalHTML = `
+                    <div class="final-message-5" style="animation: fadeIn 0.8s ease;">
+                        <h2 class="final-title-5">Мы в ахуе, ты это сделала, Катенька!)</h2>
+                        
+                        <p class="final-text-5">
+                            Но ты должна знать, что это тоже не просто числа, а все имело свое значение. 
+                            452 — это значит месяцы рождения великих людей:
+                        </p>
+                        
+                        <p class="final-text-5">
+                            <strong>Екатерина I</strong> родилась в апреле (4 месяц),<br>
+                            <strong>Екатерина II</strong> родилась в мае (5 месяц),<br>
+                            Но <strong>ты, Екатерина III</strong>, родилась в феврале (2 месяц) — то есть 452!
+                        </p>
+                        
+                        <p class="final-text-5">
+                            Но это еще не все! Мы давали тебе много подсказок:
+                        </p>
+                        
+                        <ul>
+                            <li>На первом слайде — портреты первой императрицы, чтобы понять чье день рождение и настойчивое повторение «4» и «1» шесть раз (а не пять!)</li>
+                            <li>На втором — Екатерина II и загадочные «5» с «2», тоже выделяющиеся частотой</li>
+                            <li>На третьем — твои личные «2» и «1», завершающие цепочку, что все время намекало тебе на 452 и 121.</li>
+                            <li>А еще каждый раз намекали подбрасыванием монеты...</li>
+                        </ul>
+                        
+                        <p class="final-text-5">
+                            Но ты, Катя, БОЛЬШОЙ МОЛОДЕЦ! Ты это сделала!Надеюсь это было 5 из 10 по уровню сложности))
+                        </p>
+                        
+                        <div class="final-password-5">
+                            <div class="password-display-5 blurred">
+                                452
+                                <div class="reveal-hint-5">Нажми, чтобы раскрыть</div>
+                            </div>
+                            <p style="margin-top: 10px; color: #FFC107; opacity: 0; animation: textAppear 0.8s ease forwards 2.2s;">пора открывать подарок)</p>
+                        </div>
+                    </div>
+                `;
+                
+                // Заменяем содержимое контейнера
+                document.querySelector('.content-container-5').innerHTML = finalHTML;
+                
+                // Добавляем обработчик клика на пароль
+                setTimeout(() => {
+                    const passwordDisplay = document.querySelector('.password-display-5');
+                    const revealHint = document.querySelector('.reveal-hint-5');
+                    
+                    passwordDisplay.addEventListener('click', function() {
+                        if (this.classList.contains('blurred')) {
+                            this.classList.remove('blurred');
+                            this.classList.add('revealed');
+                            
+                            // Разбиваем цифры на отдельные span для анимации
+                            const numbers = '452';
+                            this.innerHTML = '';
+                            for (let i = 0; i < numbers.length; i++) {
+                                const span = document.createElement('span');
+                                span.textContent = numbers[i];
+                                this.appendChild(span);
+                            }
+                            
+                            // Скрываем подсказку
+                            if (revealHint) {
+                                revealHint.style.opacity = '0';
+                            }
+                            
+                            // Создаем конфетти
+                            createConfetti();
+                        }
+                    });
+                }, 100);
+                
+            } else {
+                updateStatus('final', false, 'Неверный пароль, попробуй еще раз');
+            }
+        }
+        
+        // Создание конфетти
+        function createConfetti() {
+            const colors = ['#FFC107', '#9C27B0', '#4CAF50', '#2196F3', '#FF5722'];
+            const container = document.querySelector('.content-container-5');
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.width = Math.random() * 10 + 5 + 'px';
+                confetti.style.height = Math.random() * 10 + 5 + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                
+                // Анимация
+                const animationDuration = Math.random() * 3 + 2;
+                confetti.style.animation = `confettiRain ${animationDuration}s linear forwards`;
+                confetti.style.animationDelay = Math.random() * 1 + 's';
+                
+                document.body.appendChild(confetti);
+                
+                // Удаляем конфетти после анимации
+                setTimeout(() => {
+                    confetti.remove();
+                }, animationDuration * 1000);
+            }
+        }
+        
+        // Обновление статуса (исправленная функция)
+        function updateStatus(elementId, isCorrect, text) {
+            const statusElement = document.getElementById(`status-${elementId}`) || 
+                                 document.getElementById(`status${elementId}`);
+            
+            if (!statusElement) {
+                console.error(`Элемент status-${elementId} не найден`);
+                return;
+            }
+            
+            const statusDot = statusElement.querySelector('.status-dot-5');
+            const statusText = document.getElementById(`status-text-${elementId}`) ||
+                              document.getElementById(`status-text${elementId}`);
+            
+            if (statusDot && statusText) {
+                statusDot.className = 'status-dot-5 ' + (isCorrect ? 'correct' : 'incorrect');
+                statusText.textContent = text;
+                statusText.style.color = isCorrect ? '#4CAF50' : '#f44336';
+            }
+        }
+        
+        // Переход к этапу 2
+        function goToStage2() {
+            document.getElementById('stage1').classList.remove('active');
+            document.getElementById('stage2').classList.add('active');
+            stage = 2;
+        }
+        
+        // Переход к этапу 3
+        function goToStage3() {
+            document.getElementById('stage2').classList.remove('active');
+            document.getElementById('stage3').classList.add('active');
+            stage = 3;
+        }
+        
+        // Переход к этапу 4
+        function goToStage4() {
+            document.getElementById('stage3').classList.remove('active');
+            document.getElementById('stage4').classList.add('active');
+            stage = 4;
+        }
+        
+        // Форматирование пароля
+        function formatPassword() {
+            const input = document.getElementById('final-password');
+            let value = input.value.replace(/[^0-9]/g, '');
+            
+            if (value.length > 3) {
+                value = value.substring(0, 3);
+            }
+            
+            input.value = value;
+        }
+        
+        // Общие функции для управления модальными окнами
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+        
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+        
+        // Обработчик нажатия Enter для второго слайда
+        document.addEventListener('DOMContentLoaded', function() {
+            const answerInput = document.getElementById('answer');
+            if (answerInput) {
+                answerInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        checkAnswerSlide2();
+                    }
+                });
+            }
+            
+            // Обработчики Enter для четвертого слайда
+            const answer1Input4 = document.getElementById('answer1-4');
+            if (answer1Input4) {
+                answer1Input4.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        checkAnswer1Slide4();
+                    }
+                });
+            }
+            
+            const answer2Input4 = document.getElementById('answer2-4');
+            if (answer2Input4) {
+                answer2Input4.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        checkAnswer2Slide4();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
